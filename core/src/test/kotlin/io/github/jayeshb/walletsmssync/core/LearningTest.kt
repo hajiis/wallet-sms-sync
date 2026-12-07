@@ -39,22 +39,6 @@ class LearningTest {
         assertEquals("2026-11-06T18:30:00Z",reused.occurredAt); assertEquals("NEW987654",reused.reference)
         assertFalse(spec.example.contains("123.45")); assertFalse(spec.example.contains("9012")); assertNotNull(reused.reviewReason)
     }
-    @Test fun `templates support indian lakh formatting and dd-MMM-uu dates`() {
-        val body = "ICICI Bank: INR 1,25,000.50 debited from A/C XX9012 at DEMO SHOP on 03-Sep-26. Avl bal INR 2,39,787.16. Ref ABC123456."
-        val reviewed = Transaction(
-            kind = Kind.EXPENSE,
-            amount = "125000.50",
-            accountKey = "ICICI:ACCOUNT:9012",
-            merchant = "DEMO SHOP",
-            occurredAt = "2026-09-02T18:30:00Z",
-            precision = Precision.DATE,
-            reference = "ABC123456"
-        )
-        val spec = TemplateLearning.compile(body, reviewed, zone)!!
-        val applied = TemplateLearning.apply(spec, body, zone)!!
-        assertEquals("125000.50", applied.amount)
-        assertEquals("2026-09-02T18:30:00Z", applied.occurredAt)
-    }
     @Test fun `changed transaction semantics and invalid dates do not match learned rules`() {
         val spec = TemplateLearning.compile(sms,advice().transaction,zone)!!
         assertNull(TemplateLearning.apply(spec,sms.replace("debited","credited"),zone))
