@@ -33,7 +33,7 @@ data class CustomSmsRule(
             "date" to DateEvidence.formats[dateFormat],
             "reference" to "[A-Za-z0-9]{1,64}",
             "number" to "[0-9]{1,12}(?:,[0-9]{2,3}){0,4}(?:\\.[0-9]{1,2})?",
-            "link" to "https?://[^ ]{1,256}"
+            "link" to "https?://[^ ]{1,256}",
             "ignore" to ".{1,64}?"
         )
         val placeholders = slot.findAll(pattern).toList()
