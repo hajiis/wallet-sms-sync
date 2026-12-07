@@ -10,7 +10,7 @@ data class CustomSmsRule(
 ) {
     companion object {
         private val slot = Regex("\\{([a-z]+)\\}")
-        private val privateLiteral = Regex("https?://[^\\s{}]+|[0-9]{4,}", RegexOption.IGNORE_CASE)
+        private val privateLiteral = Regex("https?://[^\\s{}]+|[0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]{4,}", RegexOption.IGNORE_CASE)
 
         fun redactPattern(pattern: String): String = privateLiteral.replace(FinancialMessages.normalize(pattern)) {
             if (it.value.startsWith("http", true)) "{link}" else "{number}"
