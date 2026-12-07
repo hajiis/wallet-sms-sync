@@ -52,12 +52,16 @@ data class CustomSmsRule(
                 append(Regex.escape(pattern.substring(at, token.range.first)))
                 val name = token.groupValues[1]
                 val field = requireNotNull(fields[name]) { "Unknown field or missing date format for {$name}" }
-                if (name in named) append("(?<$name>$field)") else append("(?>$field)")
+                when {
+                    name in named -> append("(?<$name>$field)")
+                    name == "ignore" -> append("(?:$field)")
+                    else -> append("(?>$field)")
+                }
                 at = token.range.last + 1
             }
             append(Regex.escape(pattern.substring(at)))
         }
-        val regex = Regex(expression, RegexOption.IGNORE_CASE)
+        val regex = Regex(expression, setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return parse@{ body, received ->
             if (body.length > 2000 || FinancialMessages.ignored(body)) return@parse null
             val match = regex.matchEntire(FinancialMessages.normalize(body)) ?: return@parse null
