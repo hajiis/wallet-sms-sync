@@ -106,3 +106,4 @@ Architecture and API details: [architecture](docs/ARCHITECTURE.md), [Wallet cont
 ## License
 
 App source is MIT licensed. Dependencies retain their own licenses. BudgetBakers and Wallet names belong to their respective owners.
+<!-- build trigger -->
