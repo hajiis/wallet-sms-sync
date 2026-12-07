@@ -23,6 +23,24 @@ class CustomSmsRuleTest {
         assertThrows(IllegalArgumentException::class.java) { template.copy(pattern = "ACME {amount}{suffix}").compile() }
     }
 
+    @Test fun customTemplateParsesIndianCommaAmountsAndShortMonthYearDates() {
+        val iciciSample = "INR 720.00 spent using ICICI Bank Card XX8003 on 03-Sep-26 on KERALA STATE BE. Avl Limit: INR 2,39,787.16."
+        val redacted = CustomSmsRule.redactPattern(iciciSample)
+        assertEquals("INR {number} spent using ICICI Bank Card XX{number} on 03-Sep-26 on KERALA STATE BE. Avl Limit: INR {number}.", redacted)
+        val rule = CustomSmsRule(
+            pattern = "INR {amount} spent using ICICI Bank Card XX{suffix} on {date} on {merchant}. Avl Limit: INR {number}.",
+            bank = "ICICI",
+            accountType = "CARD",
+            kind = Kind.EXPENSE,
+            dateFormat = "dd-MMM-uu"
+        )
+        val parsed = rule.compile(ZoneId.of("Asia/Kolkata"))(iciciSample, 0)!!
+        assertEquals("720.00", parsed.amount)
+        assertEquals("ICICI:CARD:8003", parsed.accountKey)
+        assertEquals("KERALA STATE BE", parsed.merchant)
+        assertEquals("2026-09-02T18:30:00Z", parsed.occurredAt)
+    }
+
     @Test fun overrideRunsOnlyForTargetAndFallsBackWhenItDoesNotMatch() {
         val text = "Sent Rs.12.35 From HDFC Bank A/C *1234 To Demo Cafe On 04/10/26 Ref 123456"
         val pattern = "Sent Rs.{amount} From HDFC Bank A/C *{suffix} To {merchant} On {date} Ref {reference}"
