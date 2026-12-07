@@ -49,7 +49,7 @@ object AdviceValidator {
         val amount = if (baseline.amount != null) baseline.amount else field("amount")?.let { value ->
             val n = value.replace(",", "").toBigDecimalOrNull()
             require(n != null && n.signum() > 0 && n.scale() <= 2) { "Invalid AI amount" }
-            require(Regex("(?<![0-9,])(?<![0-9]\\.)[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?(?![0-9,]|\\.[0-9])").findAll(s).any { sameAmount(it.value.replace(",", ""), n.toPlainString()) }) { "AI amount missing from SMS" }
+            require(Regex("(?<![0-9,])(?<![0-9]\\.)[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]{1,2})?(?![0-9,]|\\.[0-9])").findAll(s).any { sameAmount(it.value.replace(",", ""), n.toPlainString()) }) { "AI amount missing from SMS" }
             n.toPlainString()
         }
         val account = baseline.accountKey ?: field("accountKey")?.let { value ->
@@ -87,7 +87,9 @@ object DateEvidence {
         "dd/MM/uu HH:mm" to "\\d{2}/\\d{2}/\\d{2} \\d{2}:\\d{2}",
         "dd/MM/uuuu" to "\\d{2}/\\d{2}/\\d{4}", "dd/MM/uu" to "\\d{2}/\\d{2}/\\d{2}",
         "dd-MM-uuuu" to "\\d{2}-\\d{2}-\\d{4}", "dd-MM-uu" to "\\d{2}-\\d{2}-\\d{2}",
-        "dd MMM uuuu" to "\\d{2} [A-Za-z]{3} \\d{4}", "uuuu-MM-dd" to "\\d{4}-\\d{2}-\\d{2}"
+        "dd MMM uuuu" to "\\d{2} [A-Za-z]{3} \\d{4}", "uuuu-MM-dd" to "\\d{4}-\\d{2}-\\d{2}",
+        "dd-MM-uuuu" to "\\d{2}-\\d{2}-\\d{4}", "dd-MM-uu" to "\\d{2}-\\d{2}-\\d{2}",
+        "dd-MMM-uuuu" to "\\d{2}-[A-Za-z]{3}-\\d{4}", "dd-MMM-uu" to "\\d{2}-[A-Za-z]{3}-\\d{2}"
     )
     fun precision(format: String) = when { format.contains("ss") -> Precision.SECOND; format.contains("mm") -> Precision.MINUTE; else -> Precision.DATE }
     fun parse(text: String, format: String, zone: ZoneId): String {
@@ -102,7 +104,7 @@ object DateEvidence {
 
 data class TemplateSpec(val expression: String, val example: String, val bank: String, val accountType: String, val dateFormat: String, val kind: Kind)
 object TemplateLearning {
-    private val money = "[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?"
+    private val money = "[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]{1,2})?"
     fun compile(body: String, reviewed: Transaction, zone: ZoneId = ZoneId.systemDefault()): TemplateSpec? = runCatching {
         val s = FinancialMessages.normalize(body)
         require(s.length <= 2000 && reviewed.kind in setOf(Kind.EXPENSE, Kind.INCOME, Kind.TRANSFER))
@@ -195,7 +197,7 @@ object DirectSyncPolicy {
             baseline.reviewReason == "Confirm net-banking payment") return false
         if(baseline.kind == t.kind && baseline.reviewReason == null && sameAmount(t.amount,baseline.amount)) return true
         if(s == null) return false
-        val money = "(?:INR|Rs\\.?|₹)\\s*([0-9]+(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)(?![0-9,]|\\.[0-9])"
+        val money = "(?:INR|Rs\\.?|₹)\\s*([0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]{1,2})?)(?![0-9,]|\\.[0-9])"
         val verbs = if(t.kind == Kind.INCOME) "(?:credited|received|refunded)" else "(?:debited|spent|sent|paid)"
         val before = Regex("$money\\s*(?:(?:has been|was|is|successfully)\\s+)?$verbs\\b",RegexOption.IGNORE_CASE)
         val after = Regex("\\b$verbs\\s+(?:(?:by|with|of|amount)\\s+)?$money",RegexOption.IGNORE_CASE)
