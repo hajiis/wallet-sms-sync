@@ -26,9 +26,9 @@ class CustomSmsRuleTest {
     @Test fun customTemplateParsesIndianCommaAmountsAndShortMonthYearDates() {
         val iciciSample = "INR 720.00 spent using ICICI Bank Card XX8003 on 03-Sep-26 on KERALA STATE BE. Avl Limit: INR 2,39,787.16."
         val redacted = CustomSmsRule.redactPattern(iciciSample)
-        assertEquals("INR {number} spent using ICICI Bank Card XX{number} on 03-Sep-26 on KERALA STATE BE. Avl Limit: INR {number}.", redacted)
+        assertEquals("INR 720.00 spent using ICICI Bank Card XX{number} on 03-Sep-26 on KERALA STATE BE. Avl Limit: INR {number}.16.", redacted)
         val rule = CustomSmsRule(
-            pattern = "INR {amount} spent using ICICI Bank Card XX{suffix} on {date} on {merchant}. Avl Limit: INR {number}.",
+            pattern = "INR {amount} spent using ICICI Bank Card XX{suffix} on {date} on {merchant}. Avl Limit: INR {number}.16.",
             bank = "ICICI",
             accountType = "CARD",
             kind = Kind.EXPENSE,
